@@ -481,7 +481,7 @@ export default function ExportCatalog() {
       .section-title { font-size: 18pt; font-weight: 700; color: #006eb3; border-bottom: 3px solid #006eb3; padding-bottom: 4mm; margin-bottom: 4mm; }
       .content-item { margin-bottom: 10mm; }
       .content-item h3 { font-size: 16pt; margin-bottom: 4mm; color: #1e293b; }
-      .content-img { width: 100%; max-height: 100mm; object-fit: cover; border-radius: 8px; margin-bottom: 6mm; }
+      .content-img { width: 100%; height: 100mm; object-fit: contain; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4mm; margin-bottom: 6mm; }
       .content-html { line-height: 1.6; color: #475569; }
  
       /* Index Table */
