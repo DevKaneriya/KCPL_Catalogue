@@ -198,7 +198,7 @@ export default function ApplicationCategories() {
                             variant="ghost" 
                             size="icon" 
                             onClick={() => handleDelete(item.id)}
-                            className="text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-all h-8 w-8"
+                            className="text-muted-foreground hover:text-destructive h-8 w-8 transition-all"
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>

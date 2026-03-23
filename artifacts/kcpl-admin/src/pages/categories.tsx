@@ -167,7 +167,7 @@ export default function ProductTypes() {
                           variant="ghost" 
                           size="icon" 
                           onClick={() => handleDelete(type.id)}
-                          className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-all h-9 w-9"
+                          className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 h-9 w-9 transition-all"
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>

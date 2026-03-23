@@ -83,9 +83,8 @@ export default function Products() {
 
   const { data: filters } = useGetProductFilters({
     categoryId: undefined, 
-    // Fetch all available filter options independently
-    applicationCategory: undefined,
-    productType: undefined
+    applicationCategory: appCategory === "all" ? undefined : appCategory,
+    productType: currentMasterType ? currentMasterType.name : (productType === "all" ? undefined : productType)
   });
 
   useEffect(() => {

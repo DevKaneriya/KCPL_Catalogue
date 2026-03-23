@@ -52,8 +52,8 @@ export default function LoginPage() {
         className="w-full max-w-md z-10 px-4"
       >
         <div className="flex flex-col items-center mb-8 text-center">
-          <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mb-4 shadow-sm border border-primary/20">
-            <img src={`${import.meta.env.BASE_URL}images/kcpl-logo-mark.png`} alt="KCPL" className="w-8 h-8 object-contain" />
+          <div className="mb-4">
+            <img src={`${import.meta.env.BASE_URL}images/logo.png`} alt="KCPL" className="h-20 object-contain drop-shadow-[0_4px_24px_rgba(var(--primary),0.15)]" />
           </div>
           <h1 className="text-3xl font-display font-bold tracking-tight">Welcome to KCPL</h1>
           <p className="text-muted-foreground mt-2">Sign in to manage your catalog system</p>

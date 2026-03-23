@@ -550,10 +550,10 @@ export default function ExportCatalog() {
       .toc-cat-row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 5mm; margin-bottom: 3mm; color: #006eb3; font-weight: 800; font-size: 13pt; text-transform: uppercase; }
       .toc-cat-dots { flex: 1; border-bottom: 2px dotted #cbd5e1; margin: 0 12px; position: relative; top: -5px; }
       
-      .toc-app-row { display: flex; justify-content: space-between; align-items: baseline; margin-left: 10px; margin-top: 3mm; margin-bottom: 2mm; color: #475569; font-weight: 700; font-size: 11pt; text-transform: uppercase; }
+      .toc-app-row { display: flex; justify-content: space-between; align-items: baseline; margin-left: 0px; margin-top: 3mm; margin-bottom: 2mm; color: #249ed1; font-weight: 700; font-size: 11pt; text-transform: uppercase; }
       .toc-app-dots { flex: 1; border-bottom: 1.5px dotted #e2e8f0; margin: 0 10px; position: relative; top: -5px; }
 
-      .toc-brand-row { display: flex; justify-content: space-between; align-items: baseline; margin-left: 20px; margin-bottom: 2mm; color: #475569; font-size: 10.5pt; font-weight: 700; text-transform: uppercase; }
+      .toc-brand-row { display: flex; justify-content: space-between; align-items: baseline; margin-left: 20px; margin-bottom: 2mm; font-size: 10.5pt; font-weight: 700; text-transform: uppercase; color:#1e293b;}
       .toc-brand-dots { flex: 1; border-bottom: 1px dotted #e2e8f0; margin: 0 10px; position: relative; top: -5px; }
       
       .toc-page { color: #006eb3; font-weight: 800; min-width: 60px; text-align: right; font-family: 'Courier New', monospace; font-size: 11pt; }
@@ -561,17 +561,18 @@ export default function ExportCatalog() {
       /* Detail Index Styles (Blue SKU List) */
       .detail-table-teal { width: 100%; border-collapse: collapse; margin-bottom: 8mm; }
       .detail-table-teal th { background: #006eb3; color: white; padding: 10px 10px; text-align: left; font-size: 8.5pt; text-transform: uppercase; border-right: 1px solid #3b82f6; }
-      .detail-table-teal td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; font-size: 8.5pt; color: #334155; vertical-align: middle; }
-      .detail-table-teal .page-col { text-align: center; width: 70px; font-weight: 700; color: #006eb3; border-left: 1px solid #f1f5f9; }
-      .detail-table-teal .adaptable-col { font-weight: 700; color: #1e293b; }
+      .detail-table-teal td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; font-size: 8.5pt; color: #334155; vertical-align: middle; font-weight: 600; }
+      .detail-table-teal .page-col { text-align: center; width: 70px; font-weight: 600; color: #006eb3; border-left: 1px solid #f1f5f9; }
+      .detail-table-teal .adaptable-col { font-weight: 600; color: #1e293b; }
       .detail-table-teal tr:hover td { background: #f8fafc; }
  
       .detail-type-banner { background: #006eb3; color: white; padding: 10px 15px; font-weight: 800; font-size: 16pt; margin: 5mm 0 3mm 0; border-radius: 4px; text-transform: uppercase; }
       .detail-app-subtitle { color: #006eb3; font-weight: 800; font-size: 12pt; margin: 4mm 0 2mm 5px; text-transform: uppercase; border-left: 4px solid #006eb3; padding-left: 10px; }
-      .detail-brand-badge { background: #1e293b; color: white; padding: 4px 12px; font-weight: 700; font-size: 10pt; display: inline-block;margin-top: 3mm; text-transform: uppercase; }
+      .detail-brand-badge { background: #006eb3; color: white; padding: 4px 12px; font-weight: 700; font-size: 10pt; display: inline-block;margin-top: 3mm; text-transform: uppercase; }
       .detail-repeat-header th { background: #006eb3; color: white; padding: 7px 10px; text-align: left; font-size: 7.5pt; text-transform: uppercase; border-right: 1px solid #3b82f6; font-weight: 800; }
  
-      .footer { position: absolute; bottom: 8mm; left: 12mm; right: 12mm; font-size: 8pt; color: #94a3b8; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 3mm; z-index: 100; }
+      .footer { position: absolute; bottom: 8mm; left: 12mm; right: 12mm; font-size: 8pt; color: #94a3b8; display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 3mm; z-index: 100; }
+      .page-number-box { text-align: center; font-weight: 700; color: #006eb3; }
     `;
 
     const PRODUCTS_PER_PAGE = 6;
@@ -728,7 +729,7 @@ export default function ExportCatalog() {
         <div class="footer">
           <span>KCPL © ${new Date().getFullYear()}</span>
           <span class="page-number-box">${firstPageNo}</span>
-          <span style="text-align: right;">First Page</span>
+          <span style="text-align: right;">WWW.KCPLAUTO.COM</span>
         </div>
       </div>
 
@@ -740,7 +741,7 @@ export default function ExportCatalog() {
             <div class="footer">
               <span>KCPL Catalog</span>
               <span class="page-number-box">${page.pageNum}</span>
-              <span style="text-align: right;">${page.title}</span>
+              <span style="text-align: right;">WWW.KCPLAUTO.COM</span>
             </div>
           </div>
           `;
@@ -755,7 +756,7 @@ export default function ExportCatalog() {
             <div class="footer">
               <span>KCPL Catalog</span>
               <span class="page-number-box">${page.pageNum}</span>
-              <span style="text-align: right;">${page.title}</span>
+              <span style="text-align: right;">WWW.KCPLAUTO.COM</span>
             </div>
           </div>
         `;
@@ -781,7 +782,7 @@ export default function ExportCatalog() {
               if (row.type === 'appCat') {
                 return `
                   <div class="toc-app-row">
-                    <span>${row.name}</span>
+                    <span>| ${row.name}</span>
                     <div class="toc-app-dots"></div>
                     <span class="toc-page">${row.range}</span>
                   </div>
@@ -800,7 +801,7 @@ export default function ExportCatalog() {
           <div class="footer">
             <span>KCPL Catalog</span>
             <span class="page-number-box">${indexStartPage + idx}</span>
-            <span style="text-align: right;">Table of Contents</span>
+            <span style="text-align: right;">WWW.KCPLAUTO.COM</span>
           </div>
         </div>
       `).join('') : ''}
@@ -836,7 +837,7 @@ export default function ExportCatalog() {
                   const p = row;
                   return `
                     <tr>
-                      <td style="font-family: monospace; font-weight: bold;">${p.kcplCode || ''}</td>
+                      <td >${p.kcplCode || ''}</td>
                       <td>${p.modelName || ''}</td>
                       <td class="adaptable-col">${p.adaptablePartNo || ''}</td>
                       ${!isCondenser ? `<td>${p.size || '—'}</td>` : ''}
@@ -850,7 +851,7 @@ export default function ExportCatalog() {
             <div class="footer">
               <span>KCPL Catalog</span>
               <span class="page-number-box">${detailStartPage + idx}</span>
-              <span style="text-align: right;">${(chunk as any).typeName} - Detail Index </span>
+              <span style="text-align: right;">WWW.KCPLAUTO.COM</span>
             </div>
           </div>
         `;
@@ -894,7 +895,7 @@ export default function ExportCatalog() {
             <div class="footer">
               <span>KCPL Catalog</span>
               <span class="page-number-box">${cat.startPage + chunkIdx}</span>
-              <span style="text-align: right;">${type} - ${appCat}</span>
+              <span style="text-align: right;">WWW.KCPLAUTO.COM</span>
             </div>
           </div>
         `;
@@ -905,7 +906,7 @@ export default function ExportCatalog() {
         <div class="footer">
           <span>KCPL Catalog</span>
           <span class="page-number-box">${footerPageNo}</span>
-          <span style="text-align: right;">Footer</span>
+          <span style="text-align: right;">WWW.KCPLAUTO.COM</span>
         </div>
       </div>
     `;
@@ -913,7 +914,7 @@ export default function ExportCatalog() {
     if (bodyOnly) {
       return `
         <style>${styles}</style>
-        <div class="catalog-content-root" style="background: white;">
+        <div class="catalog-content-root" style="background: white;padding-top:20px">
           ${mainBody}
         </div>
       `;
@@ -937,7 +938,8 @@ export default function ExportCatalog() {
   const handlePrint = async () => {
     if (!previewData) return;
     
-    // 1. Trigger the browser print (opens in new tab with print dialog)
+    /* 
+    // Commented out browser print to avoid blocking behavior
     const html = buildPrintHTML(previewData, { includeScript: true });
     const blob = new Blob([html], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
@@ -949,6 +951,9 @@ export default function ExportCatalog() {
       setStep(3);
       setIsDone(true);
     }
+    */
+    setStep(3);
+    setIsDone(true);
 
     // 2. Direct PDF Download (Improved Page-by-Page Rendering)
     let renderFrame: HTMLIFrameElement | null = null;
@@ -970,6 +975,7 @@ export default function ExportCatalog() {
       renderFrame = document.createElement('iframe');
       renderFrame.setAttribute('aria-hidden', 'true');
       renderFrame.style.width = '210mm';
+      renderFrame.style.padding = '5px';
       renderFrame.style.height = '297mm';
       renderFrame.style.position = 'fixed';
       renderFrame.style.left = '-10000px';
@@ -1039,6 +1045,9 @@ export default function ExportCatalog() {
         
         if (i > 0) doc.addPage();
         doc.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+        
+        // Task 4: Resolve jerk issue - yield to main thread every page
+        await new Promise(resolve => setTimeout(resolve, 0));
       }
 
       doc.save(`KCPL_Catalog_${new Date().toISOString().split('T')[0]}.pdf`);
