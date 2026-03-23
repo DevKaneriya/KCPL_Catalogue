@@ -6,8 +6,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KCPL First Page</title>
   <style>
-    .custom-page-container {
-      height: 260mm;
+    body, html {
+      margin: 0;
+      padding: 0;
+    }
+
+    .first-page-inner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -31,13 +40,6 @@
       margin: 16px 0 16px 0;
     }
 
-    .cover-title {
-      font-size: 22pt;
-      font-weight: 700;
-      color: #1a1a1a;
-      line-height: 1.2;
-    }
-
     .cover-sub {
       font-size: 12pt;
       color: #64748b;
@@ -55,13 +57,14 @@
 
 <body>
   <div class="custom-page-container">
-    <div style="margin-bottom: 24px;">
-      <img src="/images/logo.png" alt="KCPL Logo" style="height: 120px; object-fit: contain;" />
+    <div class="first-page-inner">
+      <div style="margin-bottom: 24px;">
+        <img src="/images/logo.png" alt="KCPL Logo" style="height: 120px; object-fit: contain;" />
+      </div>
+      <div class="cover-brand">Product Catalog</div>
+      <div class="cover-line"></div>
+      <div class="cover-year">{{YEAR}}</div>
     </div>
-    <div class="cover-brand">Product Catalog</div>
-    <div class="cover-line"></div>
-    <div class="cover-title">Krishna Cooling Products Limited</div>
-    <div class="cover-year">{{YEAR}}</div>
   </div>
 </body>
 
