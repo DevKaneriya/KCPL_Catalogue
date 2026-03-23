@@ -19,12 +19,22 @@ export const applicationCategoriesTable = mysqlTable("application_categories", {
 
 export const brandsTable = mysqlTable("brands", {
   id: int("id").primaryKey().autoincrement(),
-  name: varchar("name", { length: 255 }).notNull(),
-  productTypeId: int("product_type_id").notNull(),
-  applicationCategoryId: int("application_category_id").notNull(),
+  name: varchar("name", { length: 255 }).notNull().unique(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const brandToProductTypesTable = mysqlTable("brand_to_product_types", {
+  brandId: int("brand_id").notNull().references(() => brandsTable.id, { onDelete: "cascade" }),
+  productTypeId: int("product_type_id").notNull(),
 }, (table) => ({
-  unq: unique().on(table.name, table.productTypeId, table.applicationCategoryId)
+  unq: unique().on(table.brandId, table.productTypeId)
+}));
+
+export const brandToAppCatsTable = mysqlTable("brand_to_app_cats", {
+  brandId: int("brand_id").notNull().references(() => brandsTable.id, { onDelete: "cascade" }),
+  applicationCategoryId: int("application_category_id").notNull(),
+}, (table) => ({
+  unq: unique().on(table.brandId, table.applicationCategoryId)
 }));
 
 export const insertProductTypeSchema = createInsertSchema(productTypesTable).omit({ id: true, createdAt: true });

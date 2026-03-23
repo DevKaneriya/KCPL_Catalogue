@@ -840,8 +840,8 @@ export default function ExportCatalog() {
                       <td >${p.kcplCode || ''}</td>
                       <td>${p.modelName || ''}</td>
                       <td class="adaptable-col">${p.adaptablePartNo || ''}</td>
-                      ${!isCondenser ? `<td>${p.size || '—'}</td>` : ''}
-                      <td class="page-col">${categoryPageMap.get(p.categoryId) ?? categoryPageMap.get(p.productType) ?? categoryPageMap.get(String(p.categoryId)) ?? '—'}</td>
+                      ${!isCondenser ? `<td>${p.size || ''}</td>` : ''}
+                      <td class="page-col">${categoryPageMap.get(p.categoryId) ?? categoryPageMap.get(p.productType) ?? categoryPageMap.get(String(p.categoryId)) ?? ''}</td>
                     </tr>
                   `;
                 }).join('')}
@@ -883,9 +883,9 @@ export default function ExportCatalog() {
                       }
                     </div>
                     <div class="product-detail-footer">
-                      <div><span class="detail-label">MODEL NAME:</span> ${p.modelName || ''}</div>
-                      <div><span class="detail-label">ADAPTABLE PART NO:</span> ${p.adaptablePartNo || ''}</div>
-                      <div><span class="detail-label">SIZE:</span> ${p.size || '—'}</div>
+                      ${p.modelName ? `<div><span class="detail-label">MODEL NAME:</span> ${p.modelName}</div>` : ''}
+                      ${p.adaptablePartNo ? `<div><span class="detail-label">ADAPTABLE PART NO:</span> ${p.adaptablePartNo}</div>` : ''}
+                      ${p.size ? `<div><span class="detail-label">SIZE:</span> ${p.size}</div>` : ''}
                     </div>
                   </div>
                 `).join('')}

@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, productsTable, categoriesTable, brandsTable, applicationCategoriesTable, productTypesTable } from "@workspace/db";
+import { db, productsTable, categoriesTable, brandsTable, applicationCategoriesTable, productTypesTable, brandToProductTypesTable, brandToAppCatsTable } from "@workspace/db";
 import { eq, like, and, sql, or, desc } from "drizzle-orm";
 import { logActivity } from "../lib/activity-logger";
 import { authenticate, requirePermission } from "../middleware/auth";
@@ -66,17 +66,22 @@ router.get("/products/filters", authenticate, async (req, res) => {
       if (cat) catIdMatch = cat.id;
     }
 
+    let brandsMasterQuery = db.select({ value: brandsTable.name }).from(brandsTable);
+    if (typeIdMatch) {
+      brandsMasterQuery = brandsMasterQuery.innerJoin(brandToProductTypesTable, eq(brandsTable.id, brandToProductTypesTable.brandId))
+        .where(eq(brandToProductTypesTable.productTypeId, typeIdMatch)) as any;
+    }
+    if (catIdMatch) {
+       brandsMasterQuery = (brandsMasterQuery as any).innerJoin(brandToAppCatsTable, eq(brandsTable.id, brandToAppCatsTable.brandId))
+        .where(eq(brandToAppCatsTable.applicationCategoryId, catIdMatch));
+    }
+
     const [appCatsMaster, typesMaster, brandsMaster] = await Promise.all([
       db.select({ value: applicationCategoriesTable.name })
         .from(applicationCategoriesTable)
         .where(typeIdMatch ? eq(applicationCategoriesTable.productTypeId, typeIdMatch) : undefined),
       db.select({ value: productTypesTable.name }).from(productTypesTable),
-      db.select({ value: brandsTable.name })
-        .from(brandsTable)
-        .where(and(
-          typeIdMatch ? eq(brandsTable.productTypeId, typeIdMatch) : undefined,
-          catIdMatch ? eq(brandsTable.applicationCategoryId, catIdMatch) : undefined
-        ))
+      brandsMasterQuery
     ]);
 
     const merge = (prod: any[], master: any[]) => {

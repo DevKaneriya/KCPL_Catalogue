@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { db, brandsTable, applicationCategoriesTable, productTypesTable } from "@workspace/db";
-import { eq, asc, and } from "drizzle-orm";
+import { db, productsTable, categoriesTable, brandsTable, applicationCategoriesTable, productTypesTable, brandToProductTypesTable, brandToAppCatsTable } from "@workspace/db";
+import { eq, asc, and, inArray } from "drizzle-orm";
 import { logActivity } from "../lib/activity-logger";
 import { authenticate, requirePermission } from "../middleware/auth";
 
@@ -12,12 +12,25 @@ router.get("/brands", authenticate, async (req, res): Promise<any> => {
     const productTypeId = req.query.productTypeId ? Number(req.query.productTypeId) : undefined;
     const applicationCategoryId = req.query.applicationCategoryId ? Number(req.query.applicationCategoryId) : undefined;
     
-    const conditions = [];
-    if (productTypeId) conditions.push(eq(brandsTable.productTypeId, productTypeId));
-    if (applicationCategoryId) conditions.push(eq(brandsTable.applicationCategoryId, applicationCategoryId));
-    
-    const where = conditions.length > 0 ? and(...conditions) : undefined;
-    const brands = await db.select().from(brandsTable).where(where).orderBy(asc(brandsTable.name));
+    let query = db.select({
+      id: brandsTable.id,
+      name: brandsTable.name,
+      createdAt: brandsTable.createdAt,
+      productTypeId: brandToProductTypesTable.productTypeId,
+      applicationCategoryId: brandToAppCatsTable.applicationCategoryId
+    }).from(brandsTable)
+    .leftJoin(brandToProductTypesTable, eq(brandsTable.id, brandToProductTypesTable.brandId))
+    .leftJoin(brandToAppCatsTable, eq(brandsTable.id, brandToAppCatsTable.brandId));
+
+    if (productTypeId) {
+      query = query.where(eq(brandToProductTypesTable.productTypeId, productTypeId)) as any;
+    }
+
+    if (applicationCategoryId) {
+      query = query.where(eq(brandToAppCatsTable.applicationCategoryId, applicationCategoryId)) as any;
+    }
+
+    const brands = await query.orderBy(asc(brandsTable.name));
     return res.json(brands);
   } catch (err: any) {
     return res.status(500).json({ error: "Failed to fetch brands", message: err.message });
@@ -27,32 +40,49 @@ router.get("/brands", authenticate, async (req, res): Promise<any> => {
 router.post("/brands", authenticate, requirePermission("products:write"), async (req, res): Promise<any> => {
   try {
     const { name, productTypeId, applicationCategoryId } = req.body;
-    if (!name) return res.status(400).json({ error: "Name is required" });
-    if (!productTypeId) return res.status(400).json({ error: "Product Type ID is required" });
-    if (!applicationCategoryId) return res.status(400).json({ error: "Application Category ID is required" });
+    if (!name || !productTypeId || !applicationCategoryId) {
+      return res.status(400).json({ error: "Missing required fields" });
+    }
+    const trimmedName = name.trim();
     
-    await db.insert(brandsTable).values({ 
-      name, 
-      productTypeId: Number(productTypeId), 
+    // 1. Ensure Brand entry exists (Single Source of Truth)
+    await db.insert(brandsTable).values({ name: trimmedName }).onDuplicateKeyUpdate({ set: { name: trimmedName } });
+    const [brand] = await db.select().from(brandsTable).where(eq(brandsTable.name, trimmedName));
+    
+    if (!brand) return res.status(500).json({ error: "Critial Error: Brand entity not found after ensure" });
+
+    // 2. Map to Product Type
+    await db.insert(brandToProductTypesTable).values({ 
+      brandId: brand.id, 
+      productTypeId: Number(productTypeId) 
+    }).onDuplicateKeyUpdate({ set: { brandId: brand.id } });
+
+    // 3. Map to Application Category
+    await db.insert(brandToAppCatsTable).values({ 
+      brandId: brand.id, 
       applicationCategoryId: Number(applicationCategoryId) 
-    }).onDuplicateKeyUpdate({ set: { name } });
-    
-    const [brand] = await db.select().from(brandsTable).where(and(
-      eq(brandsTable.name, name),
-      eq(brandsTable.productTypeId, Number(productTypeId)),
-      eq(brandsTable.applicationCategoryId, Number(applicationCategoryId))
-    ));
+    }).onDuplicateKeyUpdate({ set: { brandId: brand.id } });
     
     await logActivity({ 
-      action: "Created", 
+      action: "Created/Mapped", 
       entityType: "Brand", 
-      entityId: brand?.id, 
-      details: `Brand "${name}" created` 
+      entityId: brand.id, 
+      details: `Brand "${trimmedName}" ensured and mapped to Type ${productTypeId} / App ${applicationCategoryId}` 
     });
     
-    return res.status(201).json(brand);
+    // Return a flat object for UI compatibility
+    return res.status(201).json({
+      ...brand,
+      productTypeId: Number(productTypeId),
+      applicationCategoryId: Number(applicationCategoryId)
+    });
   } catch (err: any) {
-    return res.status(500).json({ error: "Failed to create brand", message: err.message });
+    console.error("FULL DB ERROR:", err);
+    return res.status(500).json({ 
+      error: "Failed to create brand", 
+      message: err.message, 
+      code: err.code
+    });
   }
 });
 

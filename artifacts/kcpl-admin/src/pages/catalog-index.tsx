@@ -89,7 +89,7 @@ export default function CatalogIndex() {
                         <Card key={`${brandNode.brand}-${sizeNode.size}-${sIdx}`} className="bg-muted/10 border-border shadow-none">
                           <div className="p-3 border-b border-border/50 bg-background/50 flex items-center gap-2">
                             <Maximize className="w-4 h-4 text-primary/70" />
-                            <span className="font-semibold">{sizeNode.size || 'No Size Specified'}</span>
+                            <span className="font-semibold">{sizeNode.size || ''}</span>
                             <span className="ml-auto text-xs text-muted-foreground font-mono">{sizeNode.products.length} SKUs</span>
                           </div>
                           <div className="p-0">
