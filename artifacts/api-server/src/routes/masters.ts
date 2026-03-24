@@ -22,12 +22,17 @@ router.get("/brands", authenticate, async (req, res): Promise<any> => {
     .leftJoin(brandToProductTypesTable, eq(brandsTable.id, brandToProductTypesTable.brandId))
     .leftJoin(brandToAppCatsTable, eq(brandsTable.id, brandToAppCatsTable.brandId));
 
+    let conditions = [];
     if (productTypeId) {
-      query = query.where(eq(brandToProductTypesTable.productTypeId, productTypeId)) as any;
+      conditions.push(eq(brandToProductTypesTable.productTypeId, productTypeId));
     }
 
     if (applicationCategoryId) {
-      query = query.where(eq(brandToAppCatsTable.applicationCategoryId, applicationCategoryId)) as any;
+      conditions.push(eq(brandToAppCatsTable.applicationCategoryId, applicationCategoryId));
+    }
+
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions)) as any;
     }
 
     const brands = await query.orderBy(asc(brandsTable.name));

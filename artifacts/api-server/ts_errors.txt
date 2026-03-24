@@ -1,0 +1,25 @@
+﻿src/lib/activity-logger.ts(1,39): error TS6305: Output file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/dist/index.d.ts' has not been built from source file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/src/index.ts'.
+src/lib/seed.ts(2,44): error TS6305: Output file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/dist/index.d.ts' has not been built from source file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/src/index.ts'.
+src/middleware/auth.ts(3,44): error TS6305: Output file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/dist/index.d.ts' has not been built from source file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/src/index.ts'.
+src/middleware/auth.ts(64,48): error TS18048: 'req.user' is possibly 'undefined'.
+src/middleware/auth.ts(64,76): error TS18048: 'req.user' is possibly 'undefined'.
+src/middleware/auth.ts(64,111): error TS18048: 'req.user' is possibly 'undefined'.
+src/routes/activity-logs.ts(2,39): error TS6305: Output file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/dist/index.d.ts' has not been built from source file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/src/index.ts'.
+src/routes/auth.ts(4,44): error TS6305: Output file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/dist/index.d.ts' has not been built from source file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/src/index.ts'.
+src/routes/catalog.ts(2,90): error TS6305: Output file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/dist/index.d.ts' has not been built from source file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/src/index.ts'.
+src/routes/catalog.ts(61,38): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/routes/catalog.ts(64,13): error TS7006: Parameter 'a' implicitly has an 'any' type.
+src/routes/catalog.ts(64,16): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/routes/catalog.ts(126,27): error TS7006: Parameter 'cat' implicitly has an 'any' type.
+src/routes/categories.ts(2,52): error TS6305: Output file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/dist/index.d.ts' has not been built from source file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/src/index.ts'.
+src/routes/categories.ts(11,56): error TS7006: Parameter 'cat' implicitly has an 'any' type.
+src/routes/content-pages.ts(2,39): error TS6305: Output file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/dist/index.d.ts' has not been built from source file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/src/index.ts'.
+src/routes/content-pages.ts(11,17): error TS7006: Parameter 'a' implicitly has an 'any' type.
+src/routes/content-pages.ts(11,20): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/routes/health.ts(2,37): error TS6305: Output file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/api-zod/dist/index.d.ts' has not been built from source file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/api-zod/src/index.ts'.
+src/routes/masters.ts(2,159): error TS6305: Output file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/dist/index.d.ts' has not been built from source file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/src/index.ts'.
+src/routes/products.ts(2,159): error TS6305: Output file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/dist/index.d.ts' has not been built from source file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/src/index.ts'.
+src/routes/products.ts(191,41): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/routes/roles.ts(2,44): error TS6305: Output file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/dist/index.d.ts' has not been built from source file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/src/index.ts'.
+src/routes/roles.ts(44,57): error TS7006: Parameter 'role' implicitly has an 'any' type.
+src/routes/users.ts(3,44): error TS6305: Output file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/dist/index.d.ts' has not been built from source file 'D:/icarus-office/KCPL/KCPL_Catalog/lib/db/src/index.ts'.

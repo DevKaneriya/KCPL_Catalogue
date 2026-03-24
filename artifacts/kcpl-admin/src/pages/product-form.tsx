@@ -232,7 +232,7 @@ export default function ProductForm() {
       )}
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-5xl">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-8xl">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-8">
               <Card className="border-border/50 shadow-sm rounded-xl overflow-hidden">
@@ -289,7 +289,7 @@ export default function ProductForm() {
                         <FormControl>
                           <FilterCombobox 
                             placeholder={selectedAppCat ? "Select brand" : "Select Application first"}
-                            options={masterBrands?.map(b => b.name) || []}
+                            options={Array.from(new Set(masterBrands?.map(b => b.name) || []))}
                             value={field.value || ""}
                             onChange={field.onChange}
                             disabled={!selectedAppCat}
