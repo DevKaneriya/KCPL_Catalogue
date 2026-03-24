@@ -455,19 +455,22 @@ export default function ExportCatalog() {
     const styles = `
       @page { size: A4; margin: 0; }
       * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; }
-      body { font-family: 'Inter', Arial, sans-serif; font-size: 10pt; color: #1a1a1a; background: ${forBrowser ? '#f1f5f9' : 'white'}; }
+      body { font-family: 'Inter', Arial, sans-serif; font-size: 10pt; color: #1a1a1a; background: white; line-height: 1.5; -webkit-font-smoothing: antialiased; }
       .sheet { 
         background: white; 
-        box-shadow: ${forBrowser ? '0 10px 15px -3px rgb(0 0 0 / 0.1)' : 'none'}; 
-        margin: ${forBrowser ? '20px auto' : '0'};
-        padding: 15mm 12mm 25mm 12mm;
+        box-shadow: none; 
+        margin: 0 auto;
+        padding: 12mm 12mm 22mm 12mm;
         width: 210mm;
         height: 297mm;
         position: relative;
-        ${forBrowser ? 'border-radius: 8px;' : ''}
-        overflow: hidden;
+        overflow: visible;
+        display: block;
+        page-break-after: always;
+        break-after: page;
       }
       .page-break { page-break-after: always; break-after: page; }
+      [data-printable="true"] { width: 210mm !important; height: 297mm !important; }
       
       /* Cover */
       .cover { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 260mm; text-align: center; }
@@ -493,58 +496,93 @@ export default function ExportCatalog() {
  
       /* Category Pages Modern UI */
       .cat-section { margin-top: 2mm; text-align: center; }
-      .series-title { font-size: 14pt; color: #006eb3; font-weight: 800; letter-spacing: 1px; margin-bottom: 2mm; text-transform: uppercase; }
+      .series-title { font-size: 14pt; color: #006eb3; font-weight: 900; letter-spacing: 1.2px; margin-bottom: 3mm; text-transform: uppercase; }
       .brand-banner-container { display: flex; justify-content: center; margin-bottom: 4mm; }
       .brand-banner { 
         background: #006eb3; 
         color: white; 
-        padding: 5px 40px; 
+        padding: 8px 35px; 
         font-weight: 800; 
         font-size: 10pt; 
         position: relative; 
-        clip-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%);
+        clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0% 100%);
         text-transform: uppercase;
+        max-width: 95%;
+        margin: 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        word-break: break-word;
+        min-height: 9mm;
       }
 
-      .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10mm 12mm; padding: 0 5mm; margin-top: 2mm; }
+      .product-grid { 
+        display: block; 
+        width: 100%; 
+        padding: 0; 
+        margin-top: 2mm;
+        text-align: left;
+      }
+      .product-grid::after { content: ""; display: table; clear: both; }
+
       .product-card { 
+        display: inline-block;
+        vertical-align: top;
+        width: 80mm; 
+        height: 60mm;
+        margin: 5mm;
         position: relative; 
         border: 1.5px solid #006eb3; 
         border-radius: 12px; 
-        padding-top: 3mm;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: space-between;
-        height: 64mm;
+        padding-top: 2mm;
         background: white;
         overflow: visible;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        text-align: left;
       }
       .kcpl-code-label { 
-        position: absolute; 
-        left: -1mm; 
-        top: 35%; 
-        background: #006eb3; 
-        color: white; 
-        padding: 3px 10px; 
-        font-weight: 900; 
-        font-size: 11pt; 
-        box-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            position: absolute;
+    left: -1mm;
+    top: 20%;
+    background: #006eb3;
+    color: white;
+    padding: 0 15px;
+    font-weight: 950;
+    font-size: 10pt;
+    box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.2);
+    z-index: 10;
+    text-align: left;
+    line-height: 8.5mm;
+    height: 8.5mm;
+    display: block;
+    min-width: 25mm;
+
       }
-      .product-img-box { width: 90%; height: 38mm; display: flex; align-items: center; justify-content: center; }
-      .product-img { max-width: 100%; max-height: 80%; object-fit: contain; }
+      .product-img-box { width: 95%; height: 32mm; min-height: 32mm; display: flex; align-items: center; justify-content: center; margin-bottom: 1mm; }
+      .product-img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
       .product-detail-footer { 
         width: 100%; 
         background: #006eb3; 
         color: white; 
-        padding: 18px; 
-        border-radius: 0 0 10px 10px; 
+        padding: 2.5mm 3.5mm; 
+        border-radius: 0 0 10.5px 10.5px; 
         text-align: left; 
-        font-size: 6.8pt;
-        line-height: 1.3;
+        font-size: 7.5pt;
+        line-height: 1.4;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        height: 22mm;
+        display: block;
       }
-      .product-detail-footer div { overflow: hidden; white-space: nowrap; text-overflow: ellipsis;  }
-      .detail-label { font-weight: 900; opacity: 0.9; margin-right: 4px; }
+      .product-detail-footer div { 
+        overflow: visible; 
+        white-space: normal; 
+        word-break: break-word;
+        padding-bottom: 2px;
+      }
+      .detail-label { font-weight: 900; opacity: 1; margin-right: 4px; color: #fff; }
  
       /* TOC Styles */
       .toc-cat-row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 5mm; margin-bottom: 3mm; color: #006eb3; font-weight: 800; font-size: 13pt; text-transform: uppercase; }
@@ -560,19 +598,36 @@ export default function ExportCatalog() {
 
       /* Detail Index Styles (Blue SKU List) */
       .detail-table-teal { width: 100%; border-collapse: collapse; margin-bottom: 8mm; }
-      .detail-table-teal th { background: #006eb3; color: white; padding: 10px 10px; text-align: left; font-size: 8.5pt; text-transform: uppercase; border-right: 1px solid #3b82f6; }
-      .detail-table-teal td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; font-size: 8.5pt; color: #334155; vertical-align: middle; font-weight: 600; }
-      .detail-table-teal .page-col { text-align: center; width: 70px; font-weight: 600; color: #006eb3; border-left: 1px solid #f1f5f9; }
-      .detail-table-teal .adaptable-col { font-weight: 600; color: #1e293b; }
+      .detail-table-teal th { background: #006eb3; color: white; padding: 4mm 4mm; text-align: left; font-size: 9pt; text-transform: uppercase; border-right: 1px solid rgba(255,255,255,0.2); }
+      .detail-table-teal td { padding: 4mm 4mm; border-bottom: 1px solid #f1f5f9; font-size: 9pt; color: #1e293b; vertical-align: top; font-weight: 600; word-break: break-word; line-height: 1.6; }
+      .detail-table-teal .page-col { text-align: center; width: 70px; font-weight: 700; color: #006eb3; border-left: 1px solid #f1f5f9; }
+      .detail-table-teal .adaptable-col { font-weight: 700; color: #1e293b; }
       .detail-table-teal tr:hover td { background: #f8fafc; }
  
       .detail-type-banner { background: #006eb3; color: white; padding: 10px 15px; font-weight: 800; font-size: 16pt; margin: 5mm 0 3mm 0; border-radius: 4px; text-transform: uppercase; }
-      .detail-app-subtitle { color: #006eb3; font-weight: 800; font-size: 12pt; margin: 4mm 0 2mm 5px; text-transform: uppercase; border-left: 4px solid #006eb3; padding-left: 10px; }
+      .detail-app-subtitle { color: #006eb3; font-weight: 800; font-size: 12pt; margin: 6mm 0 3mm 5px; text-transform: uppercase; border-left: 4px solid #006eb3; padding-left: 10px; line-height: 1.4; }
       .detail-brand-badge { background: #006eb3; color: white; padding: 4px 12px; font-weight: 700; font-size: 10pt; display: inline-block;margin-top: 3mm; text-transform: uppercase; }
       .detail-repeat-header th { background: #006eb3; color: white; padding: 7px 10px; text-align: left; font-size: 7.5pt; text-transform: uppercase; border-right: 1px solid #3b82f6; font-weight: 800; }
  
-      .footer { position: absolute; bottom: 8mm; left: 12mm; right: 12mm; font-size: 8pt; color: #94a3b8; display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 3mm; z-index: 100; }
-      .page-number-box { text-align: center; font-weight: 700; color: #006eb3; }
+      .footer { 
+        position: absolute; 
+        bottom: 8mm; 
+        left: 15mm; 
+        right: 15mm; 
+        font-size: 8pt; 
+        color: #94a3b8; 
+        border-top: 1px solid #f1f5f9; 
+        padding-top: 3mm; 
+        z-index: 100;
+        display: table;
+        width: 180mm;
+      }
+      .footer > span { display: table-cell; vertical-align: middle; width: 33.33%; }
+      .footer-left { text-align: left; }
+      .footer-center { text-align: center; font-weight: 700; color: #006eb3; }
+      .footer-right { text-align: right; }
+      
+      .page-number-box { font-weight: 700; color: #006eb3; text-align:center;}
     `;
 
     const PRODUCTS_PER_PAGE = 6;
@@ -727,9 +782,9 @@ export default function ExportCatalog() {
       <div class="sheet">
         ${firstPageContent}
         <div class="footer">
-          <span>KCPL © ${new Date().getFullYear()}</span>
-          <span class="page-number-box">${firstPageNo}</span>
-          <span style="text-align: right;">WWW.KCPLAUTO.COM</span>
+          <span class="footer-left">KCPL © ${new Date().getFullYear()}</span>
+          <span class="footer-center">${firstPageNo}</span>
+          <span class="footer-right">WWW.KCPLAUTO.COM</span>
         </div>
       </div>
 
@@ -739,9 +794,9 @@ export default function ExportCatalog() {
           <div class="sheet page-break">
             ${customPageContents[page.id] || ''}
             <div class="footer">
-              <span>KCPL Catalog</span>
-              <span class="page-number-box">${page.pageNum}</span>
-              <span style="text-align: right;">WWW.KCPLAUTO.COM</span>
+              <span class="footer-left">KCPL Catalog</span>
+              <span class="footer-center">${page.pageNum}</span>
+              <span class="footer-right">WWW.KCPLAUTO.COM</span>
             </div>
           </div>
           `;
@@ -754,9 +809,9 @@ export default function ExportCatalog() {
               <div class="content-html">${page.content || ''}</div>
             </div>
             <div class="footer">
-              <span>KCPL Catalog</span>
-              <span class="page-number-box">${page.pageNum}</span>
-              <span style="text-align: right;">WWW.KCPLAUTO.COM</span>
+              <span class="footer-left">KCPL Catalog</span>
+              <span class="footer-center">${page.pageNum}</span>
+              <span class="footer-right">WWW.KCPLAUTO.COM</span>
             </div>
           </div>
         `;
@@ -799,9 +854,9 @@ export default function ExportCatalog() {
           </div>
 
           <div class="footer">
-            <span>KCPL Catalog</span>
-            <span class="page-number-box">${indexStartPage + idx}</span>
-            <span style="text-align: right;">WWW.KCPLAUTO.COM</span>
+            <span class="footer-left">KCPL Catalog</span>
+            <span class="footer-center">${indexStartPage + idx}</span>
+            <span class="footer-right">WWW.KCPLAUTO.COM</span>
           </div>
         </div>
       `).join('') : ''}
@@ -826,22 +881,22 @@ export default function ExportCatalog() {
                     return `
                       <tr><td colspan="${colCount}" style="border: none; padding: 10px 0 0 0;"><div class="detail-brand-badge">${row.name}</div></td></tr>
                       <tr class="detail-repeat-header">
-                        <th style="width: 110px;">KCPL Code</th>
-                        <th>Model Name</th>
-                        <th style="width: 200px;">Adaptable Part</th>
-                        ${!isCondenser ? '<th>Size</th>' : ''}
-                        <th class="page-col" style="border-right:none;">P.No</th>
+                        <th style="width: 110px;"><span>KCPL Code</span></th>
+                        <th><span>Model Name</span></th>
+                        <th style="width: 200px;"><span>Adaptable Part</span></th>
+                        ${!isCondenser ? '<th><span>Size</span></th>' : ''}
+                        <th class="page-col" style="border-right:none;"><span>P.No</span></th>
                       </tr>
                     `;
                   }
                   const p = row;
                   return `
                     <tr>
-                      <td >${p.kcplCode || ''}</td>
-                      <td>${p.modelName || ''}</td>
-                      <td class="adaptable-col">${p.adaptablePartNo || ''}</td>
-                      ${!isCondenser ? `<td>${p.size || ''}</td>` : ''}
-                      <td class="page-col">${categoryPageMap.get(p.categoryId) ?? categoryPageMap.get(p.productType) ?? categoryPageMap.get(String(p.categoryId)) ?? ''}</td>
+                      <td ><span>${p.kcplCode || ''}</span></td>
+                      <td><span>${p.modelName || ''}</span></td>
+                      <td class="adaptable-col"><span>${p.adaptablePartNo || ''}</span></td>
+                      ${!isCondenser ? `<td><span>${p.size || ''}</span></td>` : ''}
+                      <td class="page-col"><span>${categoryPageMap.get(p.categoryId) ?? categoryPageMap.get(p.productType) ?? categoryPageMap.get(String(p.categoryId)) ?? ''}</span></td>
                     </tr>
                   `;
                 }).join('')}
@@ -849,9 +904,9 @@ export default function ExportCatalog() {
             </table>
 
             <div class="footer">
-              <span>KCPL Catalog</span>
-              <span class="page-number-box">${detailStartPage + idx}</span>
-              <span style="text-align: right;">WWW.KCPLAUTO.COM</span>
+              <span class="footer-left">KCPL Catalog</span>
+              <span class="footer-center">${detailStartPage + idx}</span>
+              <span class="footer-right">WWW.KCPLAUTO.COM</span>
             </div>
           </div>
         `;
@@ -867,25 +922,24 @@ export default function ExportCatalog() {
           <div class="sheet page-break">
             <div class="cat-section">
               <h2 class="section-title">${type}</h2>
-              <h1 class="series-title">${seriesName}</h1>
+              <h1 class="series-title"><span>${seriesName}</span></h1>
               <div class="brand-banner-container">
-                <div class="brand-banner">ADAPTABLE FOR ${brand}</div>
+                <div class="brand-banner"><span>ADAPTABLE FOR ${brand}</span></div>
               </div>
               
               <div class="product-grid">
                 ${chunk.map(p => `
                   <div class="product-card">
-                    <div class="kcpl-code-label">${p.kcplCode || ''}</div>
+                    <div class="kcpl-code-label"><span>${p.kcplCode || ''}</span></div>
                     <div class="product-img-box">
                       ${p.imageUrl 
                         ? `<img src="${resolveUrl(p.imageUrl)}" class="product-img" />`
                         : `<div style="color:#cbd5e1; font-weight:bold;">NO IMAGE</div>`
                       }
                     </div>
-                    <div class="product-detail-footer">
-                      ${p.modelName ? `<div><span class="detail-label">MODEL NAME:</span> ${p.modelName}</div>` : ''}
-                      ${p.adaptablePartNo ? `<div><span class="detail-label">ADAPTABLE PART NO:</span> ${p.adaptablePartNo}</div>` : ''}
-                      ${p.size ? `<div><span class="detail-label">SIZE:</span> ${p.size}</div>` : ''}
+                    <div class="product-detail-footer">                      ${p.modelName ? `<div><span class="detail-label">MODEL NAME:</span> <span>${p.modelName}</span></div>` : ''}
+                      ${p.adaptablePartNo ? `<div><span class="detail-label">ADAPTABLE PART NO:</span> <span>${p.adaptablePartNo}</span></div>` : ''}
+                      ${p.size ? `<div><span class="detail-label">SIZE:</span> <span>${p.size}</span></div>` : ''}
                     </div>
                   </div>
                 `).join('')}
@@ -893,9 +947,9 @@ export default function ExportCatalog() {
             </div>
 
             <div class="footer">
-              <span>KCPL Catalog</span>
-              <span class="page-number-box">${cat.startPage + chunkIdx}</span>
-              <span style="text-align: right;">WWW.KCPLAUTO.COM</span>
+              <span class="footer-left">KCPL Catalog</span>
+              <span class="footer-center">${cat.startPage + chunkIdx}</span>
+              <span class="footer-right">WWW.KCPLAUTO.COM</span>
             </div>
           </div>
         `;
@@ -914,7 +968,10 @@ export default function ExportCatalog() {
     if (bodyOnly) {
       return `
         <style>${styles}</style>
-        <div class="catalog-content-root" style="background: white;padding-top:20px">
+        <div class="catalog-content-root catalog-preview-root" style="background: transparent; padding: 20px 0;">
+          <style>
+            .catalog-preview-root .sheet { margin-bottom: 50px; box-shadow: 0 15px 50px rgba(0,0,0,0.12); border-radius: 4px; border: 1px solid #e2e8f0; }
+          </style>
           ${mainBody}
         </div>
       `;
@@ -935,140 +992,56 @@ export default function ExportCatalog() {
     return html;
   };
 
-  const handlePrint = async () => {
+  const handleExport = async () => {
     if (!previewData) return;
     
-    /* 
-    // Commented out browser print to avoid blocking behavior
-    const html = buildPrintHTML(previewData, { includeScript: true });
-    const blob = new Blob([html], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    const win = window.open(url, '_blank');
-    
-    if (!win) {
-      toast({ title: "Popup blocked", description: "Please allow popups to print.", variant: "destructive" });
-    } else {
+    setIsGenerating(true);
+    try {
+      toast({ 
+        title: "Generating Perfect PDF...", 
+        description: "Our backend rendering engine is processing the vector layout. This may take up to 20 seconds...",
+      });
+
+      const html = buildPrintHTML(previewData, { includeScript: false });
+
+      const res = await fetch("/api/catalog/generate-pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ html }),
+      });
+
+      if (!res.ok) {
+        throw new Error(await res.text() || "PDF generation request failed");
+      }
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      const timestamp = new Date().toISOString().split('T')[0];
+      link.setAttribute("download", `KCPL_Catalog_${timestamp}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode?.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
       setStep(3);
       setIsDone(true);
-    }
-    */
-    setStep(3);
-    setIsDone(true);
-
-    // 2. Direct PDF Download (Improved Page-by-Page Rendering)
-    let renderFrame: HTMLIFrameElement | null = null;
-    try {
-      setIsGenerating(true);
       toast({ 
-        title: "Generating PDF...", 
-        description: "Rendering pages individually for best quality. This may take a moment.",
+        title: "Download complete!", 
+        description: "Your ultra-high-quality vector layout PDF has been successfully downloaded." 
       });
-
-      const doc = new jsPDF({
-        orientation: 'p',
-        unit: 'mm',
-        format: 'a4',
-        compress: true
-      });
-
-      // Render print HTML in an isolated iframe so global print styles never leak into the app UI.
-      renderFrame = document.createElement('iframe');
-      renderFrame.setAttribute('aria-hidden', 'true');
-      renderFrame.style.width = '210mm';
-      renderFrame.style.padding = '5px';
-      renderFrame.style.height = '297mm';
-      renderFrame.style.position = 'fixed';
-      renderFrame.style.left = '-10000px';
-      renderFrame.style.top = '0';
-      renderFrame.style.border = '0';
-      renderFrame.style.opacity = '0';
-      renderFrame.style.pointerEvents = 'none';
-      renderFrame.style.zIndex = '-1';
-      document.body.appendChild(renderFrame);
-
-      const frameDoc = renderFrame.contentDocument;
-      if (!frameDoc) throw new Error("Failed to initialize PDF render frame");
-
-      frameDoc.open();
-      frameDoc.write(buildPrintHTML(previewData, { bodyOnly: false }));
-      frameDoc.close();
-
-      await new Promise<void>((resolve) => {
-        let resolved = false;
-        const finish = () => {
-          if (resolved) return;
-          resolved = true;
-          resolve();
-        };
-
-        if (frameDoc.readyState === "complete") {
-          finish();
-          return;
-        }
-
-        renderFrame?.addEventListener("load", finish, { once: true });
-        setTimeout(finish, 300);
-      });
-
-      if (frameDoc.fonts?.ready) {
-        await frameDoc.fonts.ready;
-      }
-
-      // Wait for images to load
-      const images = frameDoc.getElementsByTagName('img');
-      await Promise.all(Array.from(images).map(img => {
-        if (img.complete) return Promise.resolve();
-        return new Promise(resolve => {
-          img.onload = resolve;
-          img.onerror = resolve;
-        });
-      }));
       
-      // Delay to ensure layout is settled
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Log the export activity quietly in the background
+      exportCatalog({
+        format: "pdf",
+        sections: previewData.sections ?? [],
+      }).catch(err => console.warn("Export log failed", err));
 
-      const sheets = frameDoc.querySelectorAll('.sheet');
-      
-      for (let i = 0; i < sheets.length; i++) {
-        const sheet = sheets[i] as HTMLElement;
-        const canvas = await html2canvas(sheet, {
-          scale: 1.5, // High quality scale
-          useCORS: true,
-          allowTaint: false,
-          backgroundColor: '#ffffff',
-          logging: false,
-          width: sheet.offsetWidth,
-          height: sheet.offsetHeight
-        });
-
-        const imgData = canvas.toDataURL('image/jpeg', 0.9);
-        
-        if (i > 0) doc.addPage();
-        doc.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
-        
-        // Task 4: Resolve jerk issue - yield to main thread every page
-        await new Promise(resolve => setTimeout(resolve, 0));
-      }
-
-      doc.save(`KCPL_Catalog_${new Date().toISOString().split('T')[0]}.pdf`);
-
-      try {
-        await exportCatalog({
-          format: "pdf",
-          sections: previewData.sections ?? [],
-        });
-      } catch (err: any) {
-        console.warn("Export activity log failed", err);
-      }
-
-      toast({ title: "Download complete!" });
     } catch (err: any) {
       console.error("PDF Generate Error:", err);
-      toast({ title: "Export Failed", description: "The catalog was too large for your browser to process.", variant: "destructive" });
+      toast({ title: "Export Failed", description: err.message || "Could not generate PDF from backend.", variant: "destructive" });
     } finally {
-      if (renderFrame?.parentNode) {
-        renderFrame.parentNode.removeChild(renderFrame);
-      }
       setIsGenerating(false);
     }
   };
@@ -1096,26 +1069,37 @@ export default function ExportCatalog() {
               <p className="text-sm text-muted-foreground mt-1.5 font-medium">Review exactly how your catalog will look when printed</p>
             </div>
           </div>
-          <div className="flex gap-5 items-center">
+          <div className="flex gap-4 items-center">
             <Button 
               variant="outline" 
               onClick={() => setShowLivePreview(false)} 
-              className="h-11 px-12 py-12 font-semibold border-slate-200 hover:bg-slate-100 transition-all rounded-xl active:scale-95 w-40"
+              className="h-12 w-40 px-8 font-semibold border-slate-200 hover:bg-slate-100 transition-all rounded-xl active:scale-95 flex items-center gap-2"
             >
-              Edit Selection
+              <ArrowLeft className="w-10 h-10" /> Edit Selection
             </Button>
             <Button 
-              onClick={handlePrint} 
+              onClick={handleExport} 
               disabled={isGenerating}
-              className="h-11 px-12 py-12 font-semibold shadow-lg shadow-primary/25 hover:scale-[1.02] active:scale-95 transition-all rounded-xl gap-2 bg-primary text-primary-foreground w-40"
+              className="h-12 px-10 font-bold shadow-lg shadow-primary/25 hover:scale-[1.02] active:scale-95 transition-all rounded-xl gap-3 bg-primary text-primary-foreground min-w-[220px]"
             >
-              {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Printer className="w-4 h-4" />} 
-              {isGenerating ? "Preparing..." : "Print Full Catalog"}
+              {isGenerating ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />} 
+              {isGenerating ? "Processing Catalog..." : "Export Catalog"}
             </Button>
           </div>
         </div>
-        <div className="flex-1 overflow-auto p-12 flex justify-center bg-slate-200/40 relative pattern-dots">
-          <div className="max-w-4xl w-full bg-transparent shadow-2xl shadow-slate-400/30 rounded-sm overflow-visible transform-gpu" dangerouslySetInnerHTML={{ __html: buildPrintHTML(previewData, { forBrowser: true, bodyOnly: true }) }} />
+        <div className="flex-1 overflow-auto p-12 flex flex-col items-center bg-slate-300 relative pattern-dots">
+          <div 
+            className="catalog-preview-root" 
+            style={{ 
+              width: '210mm', 
+              background: 'transparent', 
+              display: 'flex', 
+              flexDirection: 'column', 
+              gap: '40px',
+              paddingBottom: '80px'
+            }} 
+            dangerouslySetInnerHTML={{ __html: buildPrintHTML(previewData, { forBrowser: true, bodyOnly: true }) }} 
+          />
         </div>
       </div>
     );
@@ -1353,8 +1337,9 @@ export default function ExportCatalog() {
             </Card>
             <div className="flex justify-between">
               <Button variant="ghost" onClick={() => setStep(1)}><ChevronLeft className="w-4 h-4 mr-2" /> Back</Button>
-              <Button size="lg" onClick={handlePrint} className="min-w-[200px] shadow-lg shadow-primary/20">
-                <Printer className="w-4 h-4 mr-2" /> Print Catalog
+              <Button size="lg" onClick={handleExport} disabled={isGenerating} className="min-w-[200px] shadow-lg shadow-primary/20">
+                {isGenerating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />} 
+                {isGenerating ? "Preparing..." : "Export Catalog"}
               </Button>
             </div>
           </motion.div>
@@ -1365,13 +1350,13 @@ export default function ExportCatalog() {
             <div className="w-20 h-20 bg-green-500/10 text-green-600 rounded-full flex items-center justify-center mb-6">
               <CheckCircle2 className="w-10 h-10" />
             </div>
-            <h2 className="text-3xl font-bold mb-2">Printing Successfully Initiated</h2>
+            <h2 className="text-3xl font-bold mb-2">Catalog Exported Successfully</h2>
             <p className="text-muted-foreground max-w-md mb-8">
-              A new tab has been opened with the print dialog. Please ensure you select <strong>"Save as PDF"</strong> to download.
+              The catalog generation was completed. If you chose 'Print this PDF', make sure you save it via your browser's print dialog window.
             </p>
             <div className="flex gap-4">
-              <Button variant="outline" onClick={() => setStep(1)}>Create Another</Button>
-              <Button onClick={() => setShowLivePreview(true)}>Review Again</Button>
+              <Button variant="outline" className="h-11 px-6 rounded-xl" onClick={() => setStep(1)}>Create Another</Button>
+              <Button className="h-11 px-6 rounded-xl" onClick={() => { setStep(2); setShowLivePreview(true); }}>Review Again</Button>
             </div>
           </motion.div>
         )}

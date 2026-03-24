@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { db, productsTable, categoriesTable, activityLogsTable, contentPagesTable } from "@workspace/db";
 import { eq, sql, desc, and, asc, inArray } from "drizzle-orm";
 import { logActivity } from "../lib/activity-logger";
+import puppeteer from "puppeteer";
 
 const router: IRouter = Router();
 
@@ -167,6 +168,56 @@ router.post("/catalog/export", async (req, res) => {
     downloadUrl: `/api/catalog/download/${format}`,
     exportedAt: new Date(),
   });
+});
+
+router.post("/catalog/generate-pdf", async (req, res) => {
+  try {
+    const { html } = req.body;
+    if (!html) {
+      res.status(400).json({ error: "No HTML provided" });
+      return; 
+    }
+
+    const browser = await puppeteer.launch({
+      headless: true,
+      args: ['--no-sandbox', '--disable-setuid-sandbox']
+    });
+    
+    const page = await browser.newPage();
+    
+    // Set viewport and wait until network is completely idle to ensure all fonts/images load
+    await page.setViewport({ width: 1200, height: 800, deviceScaleFactor: 2 });
+    await page.setContent(html, { waitUntil: 'networkidle0', timeout: 30000 });
+    
+    // Emulate print media
+    await page.emulateMediaType('print');
+
+    // Generate PDF directly, ensuring A4 size and keeping background styles
+    const pdfBuffer = await page.pdf({
+      format: 'A4',
+      printBackground: true,
+      preferCSSPageSize: true, 
+      margin: {
+        top: '0mm',
+        right: '0mm',
+        bottom: '0mm',
+        left: '0mm'
+      }
+    });
+
+    await browser.close();
+
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Length': pdfBuffer.length.toString(),
+      'Content-Disposition': 'attachment; filename="KCPL_Catalog.pdf"'
+    });
+    
+    res.end(pdfBuffer);
+  } catch (err: any) {
+    console.error("PDF generation failed:", err);
+    res.status(500).json({ error: "PDF generation failed: " + err.message });
+  }
 });
 
 export default router;
