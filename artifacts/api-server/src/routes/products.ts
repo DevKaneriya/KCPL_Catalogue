@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, productsTable, categoriesTable, brandsTable, applicationCategoriesTable, productTypesTable, brandToProductTypesTable, brandToAppCatsTable } from "@workspace/db";
+import { db, productsTable, categoriesTable, brandsTable, applicationCategoriesTable, productTypesTable } from "@workspace/db";
 import { eq, like, and, sql, or, desc } from "drizzle-orm";
 import { logActivity } from "../lib/activity-logger";
 import { authenticate, requirePermission } from "../middleware/auth";
@@ -67,13 +67,15 @@ router.get("/products/filters", authenticate, async (req, res) => {
     }
 
     let brandsMasterQuery = db.select({ value: brandsTable.name }).from(brandsTable);
-    if (typeIdMatch) {
-      brandsMasterQuery = brandsMasterQuery.innerJoin(brandToProductTypesTable, eq(brandsTable.id, brandToProductTypesTable.brandId))
-        .where(eq(brandToProductTypesTable.productTypeId, typeIdMatch)) as any;
-    }
-    if (catIdMatch) {
-       brandsMasterQuery = (brandsMasterQuery as any).innerJoin(brandToAppCatsTable, eq(brandsTable.id, brandToAppCatsTable.brandId))
-        .where(eq(brandToAppCatsTable.applicationCategoryId, catIdMatch));
+    if (typeIdMatch && catIdMatch) {
+      brandsMasterQuery = brandsMasterQuery.where(and(
+        eq(brandsTable.productTypeId, typeIdMatch),
+        eq(brandsTable.applicationCategoryId, catIdMatch)
+      )) as any;
+    } else if (typeIdMatch) {
+      brandsMasterQuery = brandsMasterQuery.where(eq(brandsTable.productTypeId, typeIdMatch)) as any;
+    } else if (catIdMatch) {
+      brandsMasterQuery = brandsMasterQuery.where(eq(brandsTable.applicationCategoryId, catIdMatch)) as any;
     }
 
     const [appCatsMaster, typesMaster, brandsMaster] = await Promise.all([

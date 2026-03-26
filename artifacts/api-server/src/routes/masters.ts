@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, productsTable, categoriesTable, brandsTable, applicationCategoriesTable, productTypesTable, brandToProductTypesTable, brandToAppCatsTable } from "@workspace/db";
+import { db, productsTable, categoriesTable, brandsTable, applicationCategoriesTable, productTypesTable } from "@workspace/db";
 import { eq, asc, and, inArray } from "drizzle-orm";
 import { logActivity } from "../lib/activity-logger";
 import { authenticate, requirePermission } from "../middleware/auth";
@@ -12,22 +12,17 @@ router.get("/brands", authenticate, async (req, res): Promise<any> => {
     const productTypeId = req.query.productTypeId ? Number(req.query.productTypeId) : undefined;
     const applicationCategoryId = req.query.applicationCategoryId ? Number(req.query.applicationCategoryId) : undefined;
     
-    let query = db.select({
-      id: brandsTable.id,
-      name: brandsTable.name,
-      createdAt: brandsTable.createdAt,
-      productTypeId: brandToProductTypesTable.productTypeId,
-      applicationCategoryId: brandToAppCatsTable.applicationCategoryId
-    }).from(brandsTable)
-    .leftJoin(brandToProductTypesTable, eq(brandsTable.id, brandToProductTypesTable.brandId))
-    .leftJoin(brandToAppCatsTable, eq(brandsTable.id, brandToAppCatsTable.brandId));
-
-    if (productTypeId) {
-      query = query.where(eq(brandToProductTypesTable.productTypeId, productTypeId)) as any;
-    }
-
-    if (applicationCategoryId) {
-      query = query.where(eq(brandToAppCatsTable.applicationCategoryId, applicationCategoryId)) as any;
+    let query = db.select().from(brandsTable);
+    
+    if (productTypeId && applicationCategoryId) {
+        query = query.where(and(
+          eq(brandsTable.productTypeId, productTypeId),
+          eq(brandsTable.applicationCategoryId, applicationCategoryId)
+        )) as any;
+    } else if (productTypeId) {
+      query = query.where(eq(brandsTable.productTypeId, productTypeId)) as any;
+    } else if (applicationCategoryId) {
+      query = query.where(eq(brandsTable.applicationCategoryId, applicationCategoryId)) as any;
     }
 
     const brands = await query.orderBy(asc(brandsTable.name));
@@ -45,37 +40,31 @@ router.post("/brands", authenticate, requirePermission("products:write"), async 
     }
     const trimmedName = name.trim();
     
-    // 1. Ensure Brand entry exists (Single Source of Truth)
-    await db.insert(brandsTable).values({ name: trimmedName }).onDuplicateKeyUpdate({ set: { name: trimmedName } });
-    const [brand] = await db.select().from(brandsTable).where(eq(brandsTable.name, trimmedName));
+    // 1. Ensure/INSERT Brand directly into the flat table
+    const values = { 
+      name: trimmedName, 
+      productTypeId: Number(productTypeId), 
+      applicationCategoryId: Number(applicationCategoryId) 
+    };
+    
+    await db.insert(brandsTable).values(values).onDuplicateKeyUpdate({ set: values });
+    
+    const [brand] = await db.select().from(brandsTable).where(and(
+      eq(brandsTable.name, trimmedName),
+      eq(brandsTable.productTypeId, Number(productTypeId)),
+      eq(brandsTable.applicationCategoryId, Number(applicationCategoryId))
+    ));
     
     if (!brand) return res.status(500).json({ error: "Critial Error: Brand entity not found after ensure" });
 
-    // 2. Map to Product Type
-    await db.insert(brandToProductTypesTable).values({ 
-      brandId: brand.id, 
-      productTypeId: Number(productTypeId) 
-    }).onDuplicateKeyUpdate({ set: { brandId: brand.id } });
-
-    // 3. Map to Application Category
-    await db.insert(brandToAppCatsTable).values({ 
-      brandId: brand.id, 
-      applicationCategoryId: Number(applicationCategoryId) 
-    }).onDuplicateKeyUpdate({ set: { brandId: brand.id } });
-    
     await logActivity({ 
       action: "Created/Mapped", 
       entityType: "Brand", 
       entityId: brand.id, 
-      details: `Brand "${trimmedName}" ensured and mapped to Type ${productTypeId} / App ${applicationCategoryId}` 
+      details: `Brand "${trimmedName}" ensured for Type ${productTypeId} / App ${applicationCategoryId}` 
     });
     
-    // Return a flat object for UI compatibility
-    return res.status(201).json({
-      ...brand,
-      productTypeId: Number(productTypeId),
-      applicationCategoryId: Number(applicationCategoryId)
-    });
+    return res.status(201).json(brand);
   } catch (err: any) {
     console.error("FULL DB ERROR:", err);
     return res.status(500).json({ 
